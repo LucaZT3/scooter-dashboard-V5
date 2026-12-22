@@ -1,13 +1,13 @@
-name: Build iOS Simulator
+
+name: Build ScooterDashboard for iPhone
 
 on:
-  push:
   workflow_dispatch:
+  push:
 
 jobs:
   build:
-    runs-on: macos-26-intel
-    timeout-minutes: 25
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
 
@@ -15,37 +15,36 @@ jobs:
         with:
           xcode-version: latest-stable
 
-      - name: XcodeGen installieren und Projekt erzeugen
+      - name: Install XcodeGen
         run: |
           brew install xcodegen
           xcodegen generate
 
-      - name: App für den Simulator bauen
+      - name: Build iPhone App
         run: |
           set -o pipefail
-          xcodebuild -project ScooterDashboard.xcodeproj \
+          xcodebuild \
+            -project ScooterDashboard.xcodeproj \
             -scheme ScooterDashboard \
-            -sdk iphonesimulator \
-            -configuration Debug \
+            -sdk iphoneos \
+            -configuration Release \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
-            ARCHS=arm64 \
-            ONLY_ACTIVE_ARCH=NO \
-            OTHER_SWIFT_FLAGS="-Xfrontend -warn-long-expression-type-checking=1000 -Xfrontend -warn-long-function-bodies=2000" \
             build 2>&1 | tee build.log
 
-      - name: App als zip verpacken
+      - name: Create IPA
         run: |
-          cd build/Build/Products/Debug-iphonesimulator
-          zip -r "$GITHUB_WORKSPACE/ScooterDashboard-simulator.zip" ScooterDashboard.app
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/ScooterDashboard.app Payload/
+          zip -r ScooterDashboard-unsigned.ipa Payload
 
-      - name: Fertige App bereitstellen
+      - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: ScooterDashboard-simulator
-          path: ScooterDashboard-simulator.zip
+          name: ScooterDashboard-iPhone
+          path: ScooterDashboard-unsigned.ipa
 
-      - name: Fehlerprotokoll bereitstellen
+      - name: Upload Build Log
         if: always()
         uses: actions/upload-artifact@v4
         with:
