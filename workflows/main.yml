@@ -7,6 +7,7 @@ on:
 jobs:
   build:
     runs-on: macos-26-intel
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -30,6 +31,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             ARCHS=arm64 \
             ONLY_ACTIVE_ARCH=NO \
+            OTHER_SWIFT_FLAGS="-Xfrontend -warn-long-expression-type-checking=1000 -Xfrontend -warn-long-function-bodies=2000" \
             build 2>&1 | tee build.log
 
       - name: App als zip verpacken
