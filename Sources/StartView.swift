@@ -118,6 +118,17 @@ struct StartView: View {
         .animation(.easeInOut(duration: 0.3), value: scooter.statusText)
     }
 
+    private var scanColors: [Color] {
+        let idle: [Color] = [Color.cyan, Color.blue]
+        let busy: [Color] = [Color.orange, Color.pink]
+        return scooter.isScanning ? busy : idle
+    }
+
+    private var scanShadow: Color {
+        let c: Color = scooter.isScanning ? Color.orange : Color.blue
+        return c.opacity(0.45)
+    }
+
     private var scanButton: some View {
         Button {
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
@@ -132,11 +143,11 @@ struct StartView: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: 56)
                 .background(
-                    LinearGradient(colors: scooter.isScanning ? [.orange, .pink] : [.cyan, .blue],
+                    LinearGradient(colors: scanColors,
                                    startPoint: .leading, endPoint: .trailing),
                     in: Capsule()
                 )
-                .shadow(color: (scooter.isScanning ? Color.orange : Color.blue).opacity(0.45), radius: 16, y: 6)
+                .shadow(color: scanShadow, radius: 16, y: 6)
         }
         .buttonStyle(PressStyle())
     }

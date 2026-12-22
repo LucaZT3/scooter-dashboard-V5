@@ -31,6 +31,12 @@ struct DashboardView: View {
     private var unit: String { useMph ? "mph" : "km/h" }
     private var motorHot: Bool { (scooter.data.motorTemp ?? 0) >= warnTemp }
     private var lowBattery: Bool { Double(scooter.data.batteryPercent) <= batteryWarn }
+    private var batteryColors: [Color] {
+        let ok: [Color] = [Color.green, Color.mint]
+        let low: [Color] = [Color.red, Color.orange]
+        return lowBattery ? low : ok
+    }
+    private var powerColors: [Color] { [Color.cyan, Color.purple] }
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -175,7 +181,7 @@ struct DashboardView: View {
                 VerticalBar(value: Double(scooter.data.batteryPercent) / 100,
                             icon: "battery.100",
                             label: "\(scooter.data.batteryPercent) %",
-                            colors: lowBattery ? [.red, .orange] : [.green, .mint])
+                            colors: batteryColors)
                     .frame(width: 46)
                     .transition(.move(edge: .leading).combined(with: .opacity))
             }
@@ -185,7 +191,7 @@ struct DashboardView: View {
                 VerticalBar(value: max(0, scooter.data.powerWatt) / max(powerMax, 1),
                             icon: "bolt.fill",
                             label: String(format: "%.0f W", max(0, scooter.data.powerWatt)),
-                            colors: [.cyan, .purple])
+                            colors: powerColors)
                     .frame(width: 46)
                     .transition(.move(edge: .trailing).combined(with: .opacity))
             }
